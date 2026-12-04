@@ -1,0 +1,11 @@
+.agent/
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.DS_Store
+adjuntos/

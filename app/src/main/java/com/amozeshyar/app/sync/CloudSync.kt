@@ -15,8 +15,8 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
-import javax.crypto.SecretKeySpec
 import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 
 data class SyncEnvelope(
     val v: Int = 1,

@@ -83,22 +83,22 @@ data class TeacherSummary(
 )
 
 data class TeacherState(
-    val teacherName: String = "",
-    val schoolName: String = "",
+    var teacherName: String = "",
+    var schoolName: String = "",
     val classes: MutableList<ClassRoom> = mutableListOf(),
     val schedule: MutableList<ScheduleSlot> = mutableListOf(),
     val appointments: MutableList<Appointment> = mutableListOf(),
-    val connectCode: String = "",
-    val lastSync: Long = 0L
+    var connectCode: String = "",
+    var lastSync: Long = 0L
 )
 
 data class ManagerState(
-    val managerName: String = "",
-    val schoolName: String = "",
+    var managerName: String = "",
+    var schoolName: String = "",
     val teachers: MutableList<TeacherSummary> = mutableListOf(),
     val appointments: MutableList<Appointment> = mutableListOf(),
-    val connectCode: String = "",
-    val lastSync: Long = 0L
+    var connectCode: String = "",
+    var lastSync: Long = 0L
 )
 
 fun uid(): String = UUID.randomUUID().toString().replace("-", "").take(12)

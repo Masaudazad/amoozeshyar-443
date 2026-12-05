@@ -218,10 +218,4 @@ object ReportEngine {
         var positivePoints = 0
         var negativePoints = 0
     }
-
-    private class TeacherAccumulator {
-        var classes = 0
-        val students = mutableSetOf<String>()
-        val scores = mutableListOf<Double>()
-    }
 }

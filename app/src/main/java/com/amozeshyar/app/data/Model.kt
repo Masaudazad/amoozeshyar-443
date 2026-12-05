@@ -49,6 +49,7 @@ data class ClassRoom(
     val name: String = "",
     val subject: String = "",
     val grade: String = "",
+    val teacherName: String = "",
     val icon: String = "📚",
     val students: MutableList<Student> = mutableListOf(),
     val exams: MutableList<Exam> = mutableListOf(),
@@ -92,11 +93,21 @@ data class TeacherState(
     var lastSync: Long = 0L
 )
 
+data class ImportedTeacher(
+    val id: String = "",
+    val teacherName: String = "",
+    val schoolName: String = "",
+    val importedAt: Long = 0L,
+    val sourceFile: String = "",
+    val classes: MutableList<ClassRoom> = mutableListOf()
+)
+
 data class ManagerState(
     var managerName: String = "",
     var schoolName: String = "",
     val teachers: MutableList<TeacherSummary> = mutableListOf(),
     val appointments: MutableList<Appointment> = mutableListOf(),
+    val imports: MutableList<ImportedTeacher> = mutableListOf(),
     var connectCode: String = "",
     var lastSync: Long = 0L
 )

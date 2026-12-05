@@ -86,6 +86,7 @@ import com.amozeshyar.app.data.Exam
 import com.amozeshyar.app.data.JsonStore
 import com.amozeshyar.app.data.ScheduleSlot
 import com.amozeshyar.app.data.Student
+import com.amozeshyar.app.data.TeacherBackupIO
 import com.amozeshyar.app.data.TeacherState
 import com.amozeshyar.app.data.UiPrefs
 import com.amozeshyar.app.data.WEEK_DAYS
@@ -95,7 +96,6 @@ import com.amozeshyar.app.data.uid
 import com.amozeshyar.app.sync.CloudSync
 import com.amozeshyar.app.util.Jalali
 import com.amozeshyar.app.util.toFa
-import com.google.gson.Gson
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -1464,9 +1464,9 @@ private fun TeacherMore(
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
             try {
-                val text = Gson().toJson(store.value)
+                val text = TeacherBackupIO.encode(store.value)
                 context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                Toast.makeText(context, "پشتیبان ذخیره شد", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "پشتیبان استاد ذخیره شد", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 Toast.makeText(context, "خطا در ذخیره پشتیبان", Toast.LENGTH_SHORT).show()
             }
@@ -1476,7 +1476,7 @@ private fun TeacherMore(
         if (uri != null) {
             try {
                 val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                val parsed = Gson().fromJson(text, TeacherState::class.java)
+                val parsed = text?.let { TeacherBackupIO.decode(it) }
                 if (parsed != null) {
                     store.set(parsed)
                     Toast.makeText(context, "پشتیبان بازگردانی شد", Toast.LENGTH_SHORT).show()
@@ -1528,7 +1528,7 @@ private fun TeacherMore(
             ) {
                 Column {
                     MoreRow(Icons.Filled.Notifications, "اتصال آنلاین و قرارها", if (CloudSync.isValidCode(state.connectCode)) "کد: ${state.connectCode}" else "هنوز وصل نشده", onOpenAppointments)
-                    MoreRow(Icons.Filled.Refresh, "پشتیبان‌گیری از اطلاعات", "ذخیره فایل JSON", { exportLauncher.launch("amoozeshyar-teacher-backup.json") })
+                    MoreRow(Icons.Filled.Refresh, "پشتیبان‌گیری از اطلاعات", "ذخیره فایل JSON برای نسخه مدیر", { exportLauncher.launch(TeacherBackupIO.fileName(store.value)) })
                     MoreRow(Icons.Filled.Email, "بازگردانی پشتیبان", "انتخاب فایل JSON", { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) })
                     MoreRow(Icons.Filled.Phone, "درباره برنامه", "آموزشیار ۴۴۳ • نسخه Native 5.0", {
                         Toast.makeText(context, "آموزشیار ۴۴۳ — بازنویسی Native با Jetpack Compose", Toast.LENGTH_LONG).show()

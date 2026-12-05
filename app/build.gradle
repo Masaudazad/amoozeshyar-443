@@ -1,17 +1,45 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
+def releaseStorePath = System.getenv('RELEASE_KEYSTORE_PATH') ?: project.findProperty('RELEASE_KEYSTORE_PATH')
+def releaseStorePassword = System.getenv('RELEASE_STORE_PASSWORD') ?: project.findProperty('RELEASE_STORE_PASSWORD')
+def releaseKeyAlias = System.getenv('RELEASE_KEY_ALIAS') ?: project.findProperty('RELEASE_KEY_ALIAS')
+def releaseKeyPassword = System.getenv('RELEASE_KEY_PASSWORD') ?: project.findProperty('RELEASE_KEY_PASSWORD')
+def hasReleaseSigning = releaseStorePath != null && file(releaseStorePath).exists()
+
 android {
     namespace 'com.amozeshyar.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.amozeshyar.app'
         minSdk 24
         targetSdk 34
         versionCode 500
-        versionName '5.0.0-native'
+        versionName '5.0.0'
         vectorDrawables { useSupportLibrary true }
+    }
+
+    flavorDimensions 'role'
+    productFlavors {
+        teacher {
+            dimension 'role'
+            applicationId 'com.amozeshyar.teacher'
+        }
+        manager {
+            dimension 'role'
+            applicationId 'com.amozeshyar.manager'
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(releaseStorePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
     }
 
     buildFeatures {
@@ -38,7 +66,7 @@ android {
         }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            if (hasReleaseSigning) signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
